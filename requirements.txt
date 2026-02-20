@@ -1,0 +1,45 @@
+# MRMS Composite Reflectivity Viewer - Python Dependencies
+
+# Web framework
+dash>=2.14.0
+plotly>=5.18.0
+flask>=3.0.0
+
+# Data processing
+xarray>=2023.6.0
+cfgrib>=0.9.10
+eccodes>=1.6.0
+numpy>=1.24.0
+scipy>=1.11.0
+pandas>=2.0.0
+
+# AWS S3 access (for NOAA data)
+boto3>=1.28.0
+s3fs>=2023.6.0
+botocore>=1.31.0
+
+# Meteorological calculations
+metpy>=1.5.0
+
+# NetCDF support
+netCDF4>=1.6.4
+
+# Coordinate transformations
+pyproj>=3.6.0
+
+# Parallel computing and lazy evaluation
+dask>=2023.6.0
+dask[distributed]>=2023.6.0
+
+# Progress bars
+tqdm>=4.66.0
+
+# Date/time utilities
+python-dateutil>=2.8.2
+
+# Additional utilities
+toolz>=0.12.0
+
+# Note: wgrib2 must be installed separately
+# User has it at: /Users/cwmac/coding/wgrib2-3.7.0/wgrib2/wgrib2
+# Download from: https://www.cpc.ncep.noaa.gov/products/wesley/wgrib2/

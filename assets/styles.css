@@ -1,0 +1,373 @@
+/*
+ * MRMS Reflectivity Viewer
+ * Full-screen map with floating overlay controls
+ * Inspired by NSSL MRMS Product Viewer
+ */
+
+/* ===== RESET ===== */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+    margin: 0; padding: 0;
+    width: 100%; height: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #1a1a2e;
+    color: #e0e0e0;
+}
+
+/* ===== APP ROOT ===== */
+.app-root {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* ===== FULL-SCREEN MAP ===== */
+#main-plot {
+    position: absolute !important;
+    top: 0; left: 0; right: 0; bottom: 0;
+    width: 100vw !important;
+    height: 100vh !important;
+}
+
+#main-plot .main-svg {
+    background: transparent !important;
+}
+
+/* ===== FLOATING SETTINGS PANEL ===== */
+.floating-panel {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    width: 260px;
+    background: rgba(22, 33, 62, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(15, 52, 96, 0.6);
+    border-radius: 8px;
+    z-index: 1000;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(15, 52, 96, 0.5);
+}
+
+.panel-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #e94560;
+    letter-spacing: 0.5px;
+}
+
+.collapse-btn {
+    background: none;
+    border: 1px solid rgba(136, 146, 164, 0.3);
+    color: #8892a4;
+    border-radius: 4px;
+    width: 22px; height: 22px;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+.collapse-btn:hover {
+    border-color: #e94560;
+    color: #e94560;
+}
+
+#panel-body {
+    padding: 10px 14px;
+}
+
+.panel-field {
+    margin-bottom: 10px;
+}
+
+.panel-field label {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    color: #8892a4;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 3px;
+}
+
+.panel-field input[type="text"],
+.panel-field input[type="number"] {
+    background: rgba(15, 52, 96, 0.6);
+    border: 1px solid rgba(26, 74, 122, 0.5);
+    color: #e0e0e0;
+    border-radius: 4px;
+    padding: 5px 8px;
+    font-size: 12px;
+    width: 100%;
+}
+.panel-field input:focus {
+    outline: none;
+    border-color: #e94560;
+}
+
+.panel-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+    gap: 8px;
+}
+
+#load-button {
+    background: #e94560;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+}
+#load-button:hover { background: #c73850; }
+
+#load-latest-button {
+    background: rgba(15, 52, 96, 0.8) !important;
+    color: #4ade80 !important;
+    border: 1px solid rgba(74, 222, 128, 0.4) !important;
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+    white-space: nowrap;
+}
+#load-latest-button:hover {
+    background: rgba(15, 52, 96, 1) !important;
+    border-color: #4ade80 !important;
+}
+
+.load-status {
+    font-size: 10px;
+    color: #8892a4;
+    margin-top: 6px;
+}
+
+/* Dropdown dark theme */
+.floating-panel .Select-control,
+.floating-panel .dash-dropdown .Select-control {
+    background: rgba(15, 52, 96, 0.6);
+    border: 1px solid rgba(26, 74, 122, 0.5);
+    border-radius: 4px;
+    color: #e0e0e0;
+    min-height: 30px;
+}
+
+.floating-panel .Select-value-label,
+.floating-panel .Select-placeholder {
+    color: #e0e0e0 !important;
+    font-size: 12px;
+}
+
+.floating-panel .Select-menu-outer {
+    background: #16213e;
+    border: 1px solid #0f3460;
+    z-index: 2000;
+}
+
+.floating-panel .VirtualizedSelectOption {
+    background: #16213e;
+    color: #e0e0e0;
+    font-size: 12px;
+}
+
+.floating-panel .VirtualizedSelectFocusedOption {
+    background: #1a4a7a;
+}
+
+/* Date picker */
+.floating-panel .DateInput_input {
+    background: rgba(15, 52, 96, 0.6);
+    border: 1px solid rgba(26, 74, 122, 0.5);
+    color: #e0e0e0;
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 12px;
+}
+
+.floating-panel .SingleDatePicker,
+.floating-panel .DateInput {
+    width: 100%;
+}
+
+.floating-panel .DateInput_input__focused {
+    border-color: #e94560;
+}
+
+/* Temp radio */
+.temp-radio label {
+    font-size: 12px !important;
+    color: #e0e0e0 !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+    margin-bottom: 0 !important;
+    cursor: pointer;
+    padding: 3px 8px;
+    border-radius: 4px;
+}
+.temp-radio label:hover { background: rgba(15, 52, 96, 0.5); }
+
+/* Preview check */
+.preview-check label {
+    font-size: 11px !important;
+    color: #8892a4 !important;
+    text-transform: none !important;
+}
+
+/* Panel sliders */
+.floating-panel .rc-slider-rail { background: rgba(15, 52, 96, 0.6); }
+.floating-panel .rc-slider-track { background: #e94560; }
+.floating-panel .rc-slider-handle {
+    border-color: #e94560;
+    background: #e94560;
+    width: 12px; height: 12px;
+    margin-top: -4px;
+}
+.floating-panel .rc-slider-mark-text { color: #8892a4; font-size: 9px; }
+
+/* ===== FLOATING TIME BAR ===== */
+.floating-time-bar {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 24px);
+    max-width: 900px;
+    background: rgba(22, 33, 62, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(15, 52, 96, 0.6);
+    border-radius: 8px;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 1000;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+}
+
+.anim-buttons {
+    display: flex;
+    gap: 3px;
+    flex-shrink: 0;
+}
+
+.anim-btn {
+    background: rgba(15, 52, 96, 0.6);
+    color: #e0e0e0;
+    border: 1px solid rgba(26, 74, 122, 0.4);
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.15s;
+    line-height: 1;
+}
+.anim-btn:hover { background: rgba(26, 74, 122, 0.6); }
+
+.anim-btn-play {
+    background: #e94560;
+    border-color: #e94560;
+}
+.anim-btn-play:hover { background: #c73850; }
+
+.time-slider-wrap {
+    flex: 1;
+    min-width: 0;
+    padding: 0 4px;
+}
+
+.time-slider-wrap .rc-slider-rail { background: rgba(15, 52, 96, 0.6); }
+.time-slider-wrap .rc-slider-track { background: #e94560; }
+.time-slider-wrap .rc-slider-handle {
+    border-color: #e94560;
+    background: #e94560;
+}
+.time-slider-wrap .rc-slider-mark-text { color: #8892a4; font-size: 10px; }
+
+.timestamp-display {
+    font-size: 11px;
+    font-weight: 600;
+    color: #e0e0e0;
+    white-space: nowrap;
+    min-width: 130px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.opacity-wrap {
+    width: 90px;
+    flex-shrink: 0;
+}
+
+.opacity-wrap label {
+    display: block;
+    font-size: 9px;
+    color: #8892a4;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-bottom: 2px;
+    text-align: center;
+}
+
+.opacity-wrap .rc-slider-rail { background: rgba(15, 52, 96, 0.6); }
+.opacity-wrap .rc-slider-track { background: #e94560; }
+.opacity-wrap .rc-slider-handle {
+    border-color: #e94560;
+    background: #e94560;
+    width: 10px; height: 10px;
+    margin-top: -3px;
+}
+
+/* ===== PLOTLY OVERRIDES ===== */
+.js-plotly-plot .plotly .modebar { display: none !important; }
+
+/* Crisp pixel rendering for radar overlay when zoomed in */
+.mapboxgl-canvas,
+.maplibregl-canvas {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    -ms-interpolation-mode: nearest-neighbor;
+}
+
+/* ===== SCROLLBAR ===== */
+.floating-panel::-webkit-scrollbar { width: 4px; }
+.floating-panel::-webkit-scrollbar-track { background: transparent; }
+.floating-panel::-webkit-scrollbar-thumb { background: #0f3460; border-radius: 2px; }
+
+/* ===== LOADING ===== */
+._dash-loading { color: #e94560; }
+
+/* ===== GLOBAL BUTTON RESET ===== */
+button { font-family: inherit; }
+button:hover { opacity: 1; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 600px) {
+    .floating-panel { width: calc(100% - 24px); }
+    .floating-time-bar { flex-wrap: wrap; }
+    .opacity-wrap { width: 100%; }
+    .timestamp-display { min-width: auto; }
+}
