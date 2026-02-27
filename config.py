@@ -1,7 +1,8 @@
 """
-Configuration file for MRMS Composite Reflectivity Viewer
+Configuration file for Reflectivity Viewer
 
 Contains all paths, URLs, and settings for the application.
+Supports MRMS (radar), HRRR (model), and RRFS (model) data sources.
 """
 
 from pathlib import Path
@@ -10,17 +11,22 @@ from pathlib import Path
 BASE_DIR = Path(__file__).parent
 DATA_DIR = BASE_DIR / 'data'
 MRMS_DIR = DATA_DIR / 'mrms'
-HRRR_DIR = DATA_DIR / 'hrrr'
-HRRR_TEMP_DIR = DATA_DIR / 'hrrr_temp'
+HRRR_DIR = DATA_DIR / 'hrrr_refl'
+RRFS_DIR = DATA_DIR / 'rrfs_refl'
 PROCESSED_DIR = DATA_DIR / 'processed'
 
 # Create directories if they don't exist
-for dir_path in [MRMS_DIR, HRRR_DIR, HRRR_TEMP_DIR, PROCESSED_DIR]:
+for dir_path in [MRMS_DIR, HRRR_DIR, RRFS_DIR, PROCESSED_DIR]:
     dir_path.mkdir(parents=True, exist_ok=True)
 
-# NOAA data sources
+# Data sources
+DATA_SOURCES = ['MRMS', 'HRRR', 'RRFS']
+DEFAULT_DATA_SOURCE = 'MRMS'
+
+# NOAA S3 buckets (public, anonymous access)
 MRMS_S3_BUCKET = 'noaa-mrms-pds'
 HRRR_S3_BUCKET = 'noaa-hrrr-bdp-pds'
+RRFS_S3_BUCKET = 'noaa-rrfs-pds'
 
 # AWS S3 settings (public buckets, no authentication needed)
 AWS_REGION = 'us-east-1'
@@ -46,7 +52,7 @@ HRRR_PRESSURE_LEVELS = [
 # Dash app settings
 DASH_HOST = '0.0.0.0'
 DASH_PORT = 8050
-DASH_DEBUG = True
+DASH_DEBUG = False
 
 # Wgrib2 path (for GRIB2 subsetting)
 # User has wgrib2 installed at this location
@@ -56,8 +62,8 @@ WGRIB2_PATH = '/Users/cwmac/coding/wgrib2-3.7.0/build/wgrib2/wgrib2'
 USE_CACHE = True
 CACHE_MAX_AGE_HOURS = 168  # 7 days for raw data
 PROCESSED_CACHE_MAX_AGE_HOURS = 72  # 3 days for processed data
-MAX_PARALLEL_DOWNLOADS = 4
-MAX_PARALLEL_PROCESSING = 4
+MAX_PARALLEL_DOWNLOADS = 12
+MAX_PARALLEL_PROCESSING = 8
 ENABLE_LAZY_LOADING = True
 PREVIEW_DOWNSAMPLE_FACTOR = 2  # Downsample to every 2nd grid point for preview
 
@@ -140,7 +146,7 @@ PREVIEW_GRID_SPACING_KM = 5  # Approx grid spacing in preview mode
 
 # Cache cleanup settings
 AUTO_CLEANUP_ENABLED = True
-CLEANUP_OLDER_THAN_DAYS = 30
+CLEANUP_OLDER_THAN_DAYS = 7
 
 # Performance monitoring
 ENABLE_PERFORMANCE_METRICS = True
@@ -150,3 +156,63 @@ SHOW_PROCESSING_TIME = True
 # Error handling
 RAISE_ON_MISSING_DATA = False  # If True, raise error when data not found; if False, show warning
 INTERPOLATION_FILL_VALUE = float('nan')  # Value to use when interpolation out of bounds
+
+# HRRR model settings
+HRRR_CYCLE_LATENCY_HOURS = 1.5  # Time after cycle init before data is available on S3
+HRRR_FORECAST_HOURS_STANDARD = 18
+HRRR_FORECAST_HOURS_EXTENDED = 48  # Extended runs at 00/06/12/18 UTC
+HRRR_EXTENDED_CYCLE_HOURS = [0, 6, 12, 18]  # Cycles with extended forecast range
+
+# RRFS model settings
+RRFS_CYCLE_HOURS = [0, 6, 12, 18]  # Available initialization hours (UTC)
+RRFS_FORECAST_HOURS_MAJOR = 84
+RRFS_FORECAST_HOURS_MINOR = 18
+
+# Per-source temporal intervals (minutes)
+SOURCE_INTERVALS = {
+    'MRMS': {'latest': 2, 'historical': 15},
+    'HRRR': {'latest': 60, 'historical': 60},
+    'RRFS': {'latest': 60, 'historical': 60},
+}
+
+# Reflectivity derivation constants (Smith 1984 / WRF UPP)
+# Snow density tuned so derived -15C/-10C ratio ≈ 0.88 (matches MRMS obs)
+REFL_DERIVE_SNOW_DENSITY = 400.0    # kg/m^3
+REFL_DERIVE_GRAUPEL_DENSITY = 400.0  # kg/m^3
+
+# LAYTH-based -15C derivation
+REFL_LAYTH_ALPHA_DBZ_PER_KM = 4.0   # dBZ reduction per km of layer thickness
+REFL_LAYTH_MIN_DBZ = 5.0             # suppress noise below this in derived output
+
+# RRFS 4000m AGL calibration offset (dBZ).
+# RRFS encodes reflectivity as 'rare' (Radar reflectivity) which reads ~4 dBZ
+# higher at 4000m AGL than HRRR's 'refd' (Derived radar reflectivity).
+# Subtracting this offset aligns the RRFS -15C/-10C echo ratio with HRRR.
+RRFS_4KM_DBZ_OFFSET = 4.0
+
+# GLM Lightning settings
+# GOES-16 was decommissioned April 2025; GOES-19 is now GOES-East
+GOES_EAST_GLM_BUCKET = 'noaa-goes19'
+GOES_WEST_GLM_BUCKET = 'noaa-goes18'
+GOES_EAST_SAT_ID = 'G19'
+GOES_WEST_SAT_ID = 'G18'
+GLM_PRODUCT = 'GLM-L2-LCFA'
+GLM_POLL_INTERVAL_SEC = 45
+GLM_LOOKBACK_MINUTES = 6
+GLM_RETENTION_HOURS = 2.0
+GLM_LON_SPLIT = -105.0
+GLM_OVERLAP_DEG = 10.0
+GLM_DEDUP_TIME_SEC = 0.5
+GLM_DEDUP_DIST_KM = 10.0
+GOES_EAST_SUBSAT_LON = -75.2
+GOES_WEST_SUBSAT_LON = -137.2
+GLM_LIGHTNING_ENABLED_DEFAULT = True
+
+# GLM gridded overlay settings
+GLM_GRID_LAT_MIN = 20.0
+GLM_GRID_LAT_MAX = 55.0
+GLM_GRID_LON_MIN = -130.0
+GLM_GRID_LON_MAX = -60.0
+GLM_GRID_SPACING_DEG = 0.05    # ~5.5 km
+GLM_GRID_ROWS = 700            # (55-20)/0.05
+GLM_GRID_COLS = 1400           # (-60-(-130))/0.05

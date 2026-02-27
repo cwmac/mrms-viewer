@@ -6,6 +6,8 @@ eliminating the need for HRRR data and interpolation.
 """
 
 import gzip
+import shutil
+import time as _time
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Optional, Dict, List, Tuple
@@ -34,6 +36,24 @@ s3_config = Config(
     region_name=config.AWS_REGION
 )
 s3_client = boto3.client('s3', config=s3_config)
+
+# S3 listing cache: {cache_key: (timestamp, contents_list)}
+_s3_listing_cache = {}
+_S3_CACHE_TTL = 120  # seconds
+
+
+def _list_s3_cached(bucket, prefix):
+    """List S3 objects with short-lived cache to avoid repeated API calls."""
+    cache_key = f"{bucket}/{prefix}"
+    now = _time.time()
+    if cache_key in _s3_listing_cache:
+        ts, contents = _s3_listing_cache[cache_key]
+        if now - ts < _S3_CACHE_TTL:
+            return contents
+    result = s3_client.list_objects_v2(Bucket=bucket, Prefix=prefix, MaxKeys=100)
+    contents = result.get('Contents', [])
+    _s3_listing_cache[cache_key] = (now, contents)
+    return contents
 
 
 def download_from_s3(bucket: str, key: str, output_path: Path,
@@ -74,13 +94,9 @@ def find_nearest_mrms_file(dt: datetime, product: str,
     prefix = f'CONUS/{product}/{date_str}/MRMS_{product}_{date_str}-{hour_str}'
 
     try:
-        result = s3_client.list_objects_v2(
-            Bucket=config.MRMS_S3_BUCKET,
-            Prefix=prefix,
-            MaxKeys=100
-        )
+        contents = _list_s3_cached(config.MRMS_S3_BUCKET, prefix)
 
-        if 'Contents' not in result or not result['Contents']:
+        if not contents:
             logger.warning(f"No MRMS files found for {dt} with prefix {prefix}")
             return None
 
@@ -88,7 +104,7 @@ def find_nearest_mrms_file(dt: datetime, product: str,
         best_key = None
         best_diff = timedelta(seconds=tolerance_sec + 1)
 
-        for obj in result['Contents']:
+        for obj in contents:
             key = obj['Key']
             # Extract timestamp from filename: ...YYYYMMDD-HHMMSS.grib2.gz
             fname = key.split('/')[-1]
@@ -147,6 +163,11 @@ def download_mrms_isotherm(dt: datetime, temp_level: int,
         for cached in existing:
             if check_cache(cached, config.CACHE_MAX_AGE_HOURS):
                 logger.info(f"Using cached: {cached.name}")
+                # Return decompressed path if it exists
+                if cached.suffix == '.gz':
+                    decompressed = cached.with_suffix('')
+                    if decompressed.exists():
+                        return decompressed
                 return cached
 
     # Find nearest file on S3
@@ -161,11 +182,28 @@ def download_mrms_isotherm(dt: datetime, temp_level: int,
     # Check if this exact file is cached
     if use_cache and check_cache(output_path, config.CACHE_MAX_AGE_HOURS):
         logger.info(f"Using cached: {filename}")
+        # Return decompressed path if it exists
+        if output_path.suffix == '.gz':
+            decompressed = output_path.with_suffix('')
+            if decompressed.exists():
+                return decompressed
         return output_path
 
     success = download_from_s3(config.MRMS_S3_BUCKET, s3_key, output_path,
                                show_progress=False)
-    return output_path if success else None
+    if not success:
+        return None
+
+    # Decompress immediately so loading is faster
+    if output_path.suffix == '.gz':
+        decompressed = output_path.with_suffix('')
+        if not decompressed.exists():
+            with gzip.open(output_path, 'rb') as f_in:
+                with open(decompressed, 'wb') as f_out:
+                    shutil.copyfileobj(f_in, f_out)
+        return decompressed
+
+    return output_path
 
 
 def download_isotherm_time_window(

@@ -50,7 +50,7 @@ html, body {
     z-index: 1000;
     box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
     max-height: calc(100vh - 100px);
-    overflow-y: auto;
+    overflow: hidden;
 }
 
 .panel-header {
@@ -111,9 +111,10 @@ html, body {
     border: 1px solid rgba(26, 74, 122, 0.5);
     color: #e0e0e0;
     border-radius: 4px;
-    padding: 5px 8px;
+    padding: 0 8px;
     font-size: 12px;
     width: 100%;
+    height: 34px;
 }
 .panel-field input:focus {
     outline: none;
@@ -172,7 +173,8 @@ html, body {
     border: 1px solid rgba(26, 74, 122, 0.5);
     border-radius: 4px;
     color: #e0e0e0;
-    min-height: 30px;
+    height: 34px;
+    min-height: 34px;
 }
 
 .floating-panel .Select-value-label,
@@ -197,43 +199,139 @@ html, body {
     background: #1a4a7a;
 }
 
-/* Date picker */
-.floating-panel .DateInput_input {
-    background: rgba(15, 52, 96, 0.6);
-    border: 1px solid rgba(26, 74, 122, 0.5);
-    color: #e0e0e0;
-    border-radius: 4px;
-    padding: 4px 8px;
-    font-size: 12px;
-}
-
+/* Date picker — reset all wrapper/input chrome */
 .floating-panel .SingleDatePicker,
+.floating-panel .SingleDatePickerInput,
 .floating-panel .DateInput {
     width: 100%;
+    background: transparent;
+}
+
+.floating-panel .SingleDatePickerInput {
+    border: none;
+    background: transparent;
+}
+
+.floating-panel .SingleDatePickerInput__withBorder {
+    border: none;
+    border-radius: 4px;
+}
+
+.floating-panel .DateInput_input {
+    background: rgba(15, 52, 96, 0.6) !important;
+    border: 1px solid rgba(26, 74, 122, 0.5) !important;
+    color: #e0e0e0;
+    border-radius: 4px;
+    padding: 0 8px;
+    font-size: 12px;
+    height: 34px;
+    line-height: 34px;
+    font-weight: 400;
 }
 
 .floating-panel .DateInput_input__focused {
+    border-color: #e94560 !important;
+}
+
+.floating-panel .DateInput_fang {
+    display: none;
+}
+
+/* Scale calendar popup to fit panel width */
+.floating-panel .SingleDatePicker_picker {
+    transform: scale(0.78);
+    transform-origin: top left;
+}
+
+.floating-panel .DayPicker,
+.floating-panel .CalendarMonth,
+.floating-panel .CalendarMonthGrid {
+    background: #16213e;
+}
+
+.floating-panel .CalendarDay__default {
+    background: #16213e;
+    border-color: #0f3460;
+    color: #e0e0e0;
+}
+
+.floating-panel .CalendarDay__selected {
+    background: #e94560;
+    border-color: #e94560;
+    color: white;
+}
+
+.floating-panel .CalendarDay__hovered_span,
+.floating-panel .CalendarDay__default:hover {
+    background: #1a4a7a;
+    color: #e0e0e0;
+}
+
+.floating-panel .DayPickerNavigation_button__default {
+    background: #0f3460;
+    border-color: #1a4a7a;
+}
+
+.floating-panel .DayPickerNavigation_svg__horizontal {
+    fill: #e0e0e0;
+}
+
+.floating-panel .CalendarMonth_caption strong {
+    color: #e0e0e0;
+}
+
+.floating-panel .DayPicker_weekHeader_li small {
+    color: #8892a4;
+}
+
+/* Level toggle buttons */
+.level-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.level-btn {
+    flex: 1;
+    background: rgba(15, 52, 96, 0.8);
+    color: #8892a4;
+    border: 1px solid rgba(26, 74, 122, 0.5);
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.level-btn:hover {
+    background: rgba(26, 74, 122, 0.6);
+    color: #e0e0e0;
+}
+
+.level-btn-active {
+    background: #e94560;
+    color: white;
     border-color: #e94560;
 }
-
-/* Temp radio */
-.temp-radio label {
-    font-size: 12px !important;
-    color: #e0e0e0 !important;
-    text-transform: none !important;
-    letter-spacing: 0 !important;
-    margin-bottom: 0 !important;
-    cursor: pointer;
-    padding: 3px 8px;
-    border-radius: 4px;
+.level-btn-active:hover {
+    background: #c73850;
 }
-.temp-radio label:hover { background: rgba(15, 52, 96, 0.5); }
 
-/* Preview check */
-.preview-check label {
-    font-size: 11px !important;
-    color: #8892a4 !important;
+/* Lightning overlay checklist — compact 2-column grid */
+.lightning-overlay-check {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px 4px;
+}
+.lightning-overlay-check label {
+    font-size: 10px !important;
+    color: #e0c060 !important;
     text-transform: none !important;
+}
+.lightning-overlay-check label:last-child {
+    grid-column: 1 / -1;
+}
+.lightning-overlay-check input[type="checkbox"] {
+    margin-right: 3px;
 }
 
 /* Panel sliders */
@@ -251,10 +349,9 @@ html, body {
 .floating-time-bar {
     position: absolute;
     bottom: 12px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: calc(100% - 24px);
-    max-width: 900px;
+    left: 12px;
+    right: 12px;
+    width: auto;
     background: rgba(22, 33, 62, 0.92);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
@@ -307,14 +404,32 @@ html, body {
 }
 .time-slider-wrap .rc-slider-mark-text { color: #8892a4; font-size: 10px; }
 
-.timestamp-display {
-    font-size: 11px;
+/* ===== TIMESTAMP BADGE (top-right) ===== */
+.timestamp-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(22, 33, 62, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(15, 52, 96, 0.6);
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-size: 12px;
     font-weight: 600;
     color: #e0e0e0;
     white-space: nowrap;
-    min-width: 130px;
-    text-align: center;
     font-variant-numeric: tabular-nums;
+    text-align: right;
+    z-index: 1000;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+.utc-clock {
+    font-size: 10px;
+    color: #8892a4;
+    font-weight: 400;
+    margin-top: 2px;
 }
 
 .opacity-wrap {
@@ -357,17 +472,137 @@ html, body {
 .floating-panel::-webkit-scrollbar-track { background: transparent; }
 .floating-panel::-webkit-scrollbar-thumb { background: #0f3460; border-radius: 2px; }
 
-/* ===== LOADING ===== */
+/* ===== LOADING OVERLAY ===== */
 ._dash-loading { color: #e94560; }
+
+.loading-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(10, 10, 20, 0.55);
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.loading-overlay-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.loading-spinner {
+    width: 36px;
+    height: 36px;
+    border: 3px solid rgba(233, 69, 96, 0.25);
+    border-top-color: #e94560;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.loading-text {
+    font-size: 13px;
+    font-weight: 600;
+    color: #e0e0e0;
+    letter-spacing: 0.3px;
+}
+
+/* Disabled buttons */
+#load-button:disabled,
+#load-latest-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
 
 /* ===== GLOBAL BUTTON RESET ===== */
 button { font-family: inherit; }
 button:hover { opacity: 1; }
+
+/* ===== COLORBAR STRIP ===== */
+.colorbar-strip {
+    position: absolute;
+    bottom: 82px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 1000;
+    background: rgba(22, 33, 62, 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(15, 52, 96, 0.5);
+    border-radius: 6px;
+    padding: 5px 14px;
+}
+.cbar-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+}
+.cbar-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+.cbar-min, .cbar-max {
+    font-size: 8px;
+    color: #8892a4;
+    white-space: nowrap;
+}
+.cbar-label {
+    font-size: 8px;
+    color: #8892a4;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+}
+.cbar-gradient {
+    width: 110px;
+    height: 8px;
+    border-radius: 2px;
+}
+/* Gradients matching existing colorscales */
+.cbar-dbz {
+    background: linear-gradient(to right,
+        rgb(4,233,231) 0%, rgb(1,159,244) 13%, rgb(3,0,244) 20%,
+        rgb(2,253,2) 27%, rgb(1,197,1) 33%, rgb(0,142,0) 40%,
+        rgb(253,248,2) 47%, rgb(229,188,0) 53%, rgb(253,149,0) 60%,
+        rgb(253,0,0) 67%, rgb(212,0,0) 73%, rgb(188,0,0) 80%,
+        rgb(248,0,253) 87%, rgb(152,84,198) 93%, rgb(253,253,253) 100%);
+}
+.cbar-fed {
+    background: linear-gradient(to right,
+        rgba(255,50,200,0.3) 0%, rgba(255,50,200,0.5) 25%,
+        rgba(255,50,200,0.7) 50%, rgba(255,50,200,0.85) 75%,
+        rgb(255,50,200) 100%);
+}
+.cbar-count {
+    background: linear-gradient(to right,
+        rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.5) 25%,
+        rgba(255,255,255,0.7) 50%, rgba(255,255,255,0.85) 75%,
+        rgb(255,255,255) 100%);
+}
+.cbar-dfed {
+    background: linear-gradient(to right,
+        rgb(50,100,255) 0%, rgb(120,180,255) 30%,
+        rgba(0,0,0,0) 45%, rgba(0,0,0,0) 55%,
+        rgb(255,150,120) 70%, rgb(255,30,30) 100%);
+}
 
 /* ===== RESPONSIVE ===== */
 @media (max-width: 600px) {
     .floating-panel { width: calc(100% - 24px); }
     .floating-time-bar { flex-wrap: wrap; }
     .opacity-wrap { width: 100%; }
-    .timestamp-display { min-width: auto; }
+    .timestamp-badge { font-size: 10px; padding: 4px 10px; }
+    .utc-clock { font-size: 9px; }
 }
