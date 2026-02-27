@@ -57,6 +57,7 @@ app = dash.Dash(
     update_title="Loading...",
     suppress_callback_exceptions=True
 )
+server = app.server  # Expose Flask server for gunicorn
 
 # Clean stale cache files on startup
 if config.AUTO_CLEANUP_ENABLED:
