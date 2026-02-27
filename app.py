@@ -336,8 +336,8 @@ app.layout = html.Div([
         dcc.Interval(id='lightning-interval', interval=30_000, disabled=False),
     ], className='floating-time-bar', id='time-bar'),
 
-    # One-shot interval to auto-load latest MRMS on page open
-    dcc.Interval(id='auto-load', interval=500, max_intervals=1),
+    # One-shot interval to auto-load on page open (disabled for server deployment)
+    dcc.Interval(id='auto-load', interval=500, max_intervals=0),
 
     # Hidden stores
     dcc.Store(id='data-store', storage_type='memory'),
