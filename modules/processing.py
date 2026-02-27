@@ -101,8 +101,9 @@ def load_model_refl(filepath: Path, temp_level: int = -10) -> Optional[xr.DataAr
             var_name = list(ds.data_vars)[0]
             da = ds[var_name]
 
-        # Replace fill values
-        da = da.where(da > -900)
+        # Replace fill values (compare underlying values to avoid
+        # datetime coordinate comparison errors with newer numpy)
+        da = da.where(da.values > -900)
 
         # RRFS 4000m AGL calibration: the RRFS 'rare' variable reads ~4 dBZ
         # higher than HRRR 'refd' at 4000m.  Apply offset to align the two.
